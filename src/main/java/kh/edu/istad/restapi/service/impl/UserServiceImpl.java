@@ -2,6 +2,7 @@ package kh.edu.istad.restapi.service.impl;
 
 import kh.edu.istad.restapi.dto.UserCreateRequest;
 import kh.edu.istad.restapi.dto.UserResponse;
+import kh.edu.istad.restapi.dto.UserUpdateRequest;
 import kh.edu.istad.restapi.mapper.UserMapper;
 import kh.edu.istad.restapi.model.User;
 import kh.edu.istad.restapi.repository.UserRepository;
@@ -25,10 +26,34 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
 
     @Override
+    public UserResponse updateById(UUID id, UserUpdateRequest userUpdateRequest) {
+
+        // validate user ID
+        User updateUser = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        // transfer or map dto to entity (load from database)
+        updateUser.setName(userUpdateRequest.name());
+        updateUser.setIsActive(userUpdateRequest.isActive());
+
+        User updatedUser = userRepository.save(updateUser);
+
+        return userMapper.mapUserToUserResponse(updatedUser);
+    }
+
+    @Override
     public UserResponse create(UserCreateRequest userCreateRequest){
+
 //        validate username
-//        validate password
+        userRepository.findByUsername(userCreateRequest.username())
+                .ifPresent(user -> {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
+                });
+
+        //        validate password
+
 //        transfer of map dto to entity
+
         User user = userMapper.mapUserCreateRequestToUser(userCreateRequest);
         user.setIsActive(true);
 //        save into database
