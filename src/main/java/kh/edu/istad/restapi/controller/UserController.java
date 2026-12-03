@@ -1,5 +1,6 @@
 package kh.edu.istad.restapi.controller;
 
+import kh.edu.istad.restapi.dto.UserCreateRequest;
 import kh.edu.istad.restapi.dto.UserResponse;
 import kh.edu.istad.restapi.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,12 @@ import java.util.UUID;
 public class UserController {
 
     private final UserService userService;
+
+
+    @PostMapping
+    public UserResponse create(@RequestBody UserCreateRequest userCreateRequest){
+        return userService.create(userCreateRequest);
+    }
 
     @GetMapping("/paging")
     public Page<UserResponse> getAllWithPaging(

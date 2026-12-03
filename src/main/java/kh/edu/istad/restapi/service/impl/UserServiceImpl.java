@@ -1,7 +1,9 @@
 package kh.edu.istad.restapi.service.impl;
 
+import kh.edu.istad.restapi.dto.UserCreateRequest;
 import kh.edu.istad.restapi.dto.UserResponse;
 import kh.edu.istad.restapi.mapper.UserMapper;
+import kh.edu.istad.restapi.model.User;
 import kh.edu.istad.restapi.repository.UserRepository;
 import kh.edu.istad.restapi.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +23,19 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+
+    @Override
+    public UserResponse create(UserCreateRequest userCreateRequest){
+//        validate username
+//        validate password
+//        transfer of map dto to entity
+        User user = userMapper.mapUserCreateRequestToUser(userCreateRequest);
+        user.setIsActive(true);
+//        save into database
+        User savedUser = userRepository.save(user);
+//        response as DTO
+        return userMapper.mapUserToUserResponse(savedUser);
+    }
 
     @Override
     public Page<UserResponse> getAllWithPaging(int pageNumber, int pageSize) {
